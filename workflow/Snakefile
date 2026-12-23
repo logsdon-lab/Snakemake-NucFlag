@@ -68,7 +68,7 @@ rule check_asm_nucflag:
             else []
         ),
         pileup_dir=(
-            temp(directory(os.path.join(config["output_dir"], "{sm}_pileup")))
+            directory(os.path.join(config["output_dir"], "{sm}_pileup"))
             if config.get("output_pileup")
             else []
         ),
@@ -140,7 +140,7 @@ rule merge_pileup:
     input:
         pileup_dir=rules.check_asm_nucflag.output.pileup_dir
     output:
-        bw=os.path.join(config["output_dir"], "{sm}_{ptyp}.bw"),
+        bw=os.path.join(config["output_dir"], "{sm}_pileup", "{sm}_{ptyp}.bw"),
     log:
         os.path.join(LOGS_DIR, "merge_{ptyp}_pileup_nucflag_{sm}.log"),
     benchmark:
@@ -150,6 +150,7 @@ rule merge_pileup:
     shell:
         """
         bigwigmerge -l <(find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw") {output.bw}
+        find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw" -delete
         """
 
 
