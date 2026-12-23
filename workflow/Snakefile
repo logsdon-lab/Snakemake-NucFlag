@@ -140,7 +140,8 @@ rule merge_pileup:
     input:
         pileup_dir=rules.check_asm_nucflag.output.pileup_dir
     output:
-        bw=os.path.join(config["output_dir"], "{sm}_pileup", "{sm}_{ptyp}.bw"),
+        bw_list=os.path.join(config["output_dir"], "{sm}_{ptyp}.txt"),
+        bw=os.path.join(config["output_dir"], "{sm}_{ptyp}.bw"),
     log:
         os.path.join(LOGS_DIR, "merge_{ptyp}_pileup_nucflag_{sm}.log"),
     benchmark:
@@ -149,8 +150,9 @@ rule merge_pileup:
         "env/nucflag.yaml"
     shell:
         """
-        bigwigmerge -l <(find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw") {output.bw}
-        find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw" -delete
+        find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw" > {output.bw_list}
+        bigwigmerge -l {output.bw_list} {output.bw}
+        xargs rm -f < {output.bw_list}
         """
 
 
