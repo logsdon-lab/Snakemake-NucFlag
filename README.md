@@ -8,6 +8,7 @@ A workflow to map PacBio HiFi reads back to an assembly and check for misassembl
 ```bash
 git clone git@github.com:logsdon-lab/Snakemake-NucFlag.git --recursive
 cd Snakemake-NucFlag
+pixi install && pixi shell
 ```
 
 ### Configuration

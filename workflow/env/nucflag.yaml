@@ -5,3 +5,4 @@ dependencies:
   - python==3.12.0
   - nucflag>=1.0.0,<2.0.0
   - polars>=1.6,<2.0
+  - bigtools>=0.5.8,<0.6

@@ -68,7 +68,7 @@ rule check_asm_nucflag:
             else []
         ),
         pileup_dir=(
-            directory(os.path.join(config["output_dir"], "{sm}_pileup"))
+            temp(directory(os.path.join(config["output_dir"], "{sm}_pileup")))
             if config.get("output_pileup")
             else []
         ),
@@ -133,6 +133,23 @@ rule check_asm_nucflag:
         {params.overlay_regions} \
         {params.output_plots} \
         {params.output_pileup} &> {log}
+        """
+
+
+rule merge_pileup:
+    input:
+        pileup_dir=rules.check_asm_nucflag.output.pileup_dir
+    output:
+        bw=os.path.join(config["output_dir"], "{sm}_{ptyp}.bw"),
+    log:
+        os.path.join(LOGS_DIR, "merge_{ptyp}_pileup_nucflag_{sm}.log"),
+    benchmark:
+        os.path.join(BMKS_DIR, "merge_{ptyp}_pileup_nucflag_{sm}.tsv")
+    conda:
+        "env/nucflag.yaml"
+    shell:
+        """
+        bigwigmerge -l <(find {input.pileup_dir} -name "*_{wildcards.ptyp}.bw") {output.bw}
         """
 
 
@@ -207,6 +224,10 @@ rule generate_breakdown_plot:
 
 
 OUTPUTS = [expand(rules.check_asm_nucflag.output, sm=SAMPLE_INFO.keys())]
+
+
+if config.get("output_pileup"):
+    OUTPUTS.append(expand(rules.merge_pileup.output, sm=SAMPLE_INFO.keys(), ptyp=config["output_pileup"]))
 
 
 if config.get("output_ideogram"):
